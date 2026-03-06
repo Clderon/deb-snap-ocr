@@ -44,8 +44,8 @@ def ejecutar_flujo_completo():
                 encoding='cp1252',
                 errors='replace',
                 shell=True,
-                # Timeout de 10 segundos para que no se cuelgue para siempre
-                timeout=10 
+                # Timeout de 30 segundos para que no se cuelgue para siempre
+                timeout=30 
             )
             
             texto = resultado.stdout.strip()
