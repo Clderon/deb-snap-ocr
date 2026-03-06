@@ -1,0 +1,10 @@
+PyQt6
+easyocr
+pillow
+keyboard
+pyperclip
+# Forzar versión de CPU para evitar errores de DLL (WinError 1114)
+--index-url https://download.pytorch.org/whl/cpu
+torch
+torchvision
+torchaudio

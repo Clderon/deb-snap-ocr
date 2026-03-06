@@ -1,0 +1,27 @@
+# --- Entorno Virtual ---
+# No subir las librerías instaladas (son +500MB)
+venv/
+ENV/
+env/
+
+# --- Archivos de Python (Temporales) ---
+# Archivos compilados que genera Python al correr
+__pycache__/
+*.py[cod]
+*$py.class
+
+# --- Archivos del Proyecto ---
+# No subir la imagen que se genera en cada captura
+snip.png
+
+# --- Configuración de Editores ---
+# Carpetas de VS Code o Cursor
+.vscode/
+.idea/
+.project
+.pydevproject
+
+# --- Sistema Operativo ---
+# Basura de Windows
+Thumbs.db
+desktop.ini
