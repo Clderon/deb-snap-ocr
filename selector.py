@@ -32,7 +32,6 @@ class AreaSelector(QWidget):
     def mouseReleaseEvent(self, event):
         self.is_selecting = False
         self.capture_area()
-        QApplication.instance().quit()
         self.close()
 
     def paintEvent(self, event):

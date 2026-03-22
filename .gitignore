@@ -1,27 +1,34 @@
-# --- Entorno Virtual ---
-# No subir las librerías instaladas (son +500MB)
+# Entorno Virtual
 venv/
-ENV/
+.venv/
 env/
 
-# --- Archivos de Python (Temporales) ---
-# Archivos compilados que genera Python al correr
+# Python Cache
 __pycache__/
 *.py[cod]
 *$py.class
 
-# --- Archivos del Proyecto ---
-# No subir la imagen que se genera en cada captura
-snip.png
+# PyInstaller / Empaquetado
+build/
+dist/
+*.spec
+*.manifest
 
-# --- Configuración de Editores ---
-# Carpetas de VS Code o Cursor
+# Archivos Temporales de la App
+snip.png
+app_icon.ico
+convertir_logo.py
+generate_icon.py
+
+# Historial Local (Evitar subir datos personales)
+DevSnapOCR_history.json
+
+# IDEs
 .vscode/
 .idea/
-.project
-.pydevproject
+*.swp
+*.swo
 
-# --- Sistema Operativo ---
-# Basura de Windows
+# Sistema
 Thumbs.db
 desktop.ini

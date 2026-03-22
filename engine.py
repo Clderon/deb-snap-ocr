@@ -1,55 +1,69 @@
 import os
-import pytesseract
-from PIL import Image, ImageOps, ImageEnhance
+import asyncio
+import io
+from PIL import Image
+from winrt.windows.media.ocr import OcrEngine
+from winrt.windows.graphics.imaging import BitmapDecoder
+from winrt.windows.storage.streams import InMemoryRandomAccessStream, DataWriter
 
-# CONFIGURACIÓN DE RUTA: Ajustar según la instalación
-pytesseract.pytesseract.tesseract_cmd = r'C:\Program Files\Tesseract-OCR\tesseract.exe'
+# Singleton
+_engine = None
 
-def calibrar_imagen(image_path):
-    """Pre-procesamiento ligero diseñado para texto de consola"""
-    try:
-        # Cargamos en escala de grises
-        img = Image.open(image_path).convert('L')
-        
-        # 1. Invertir colores (Tesseract lee mejor Negro sobre Blanco)
-        img = ImageOps.invert(img)
-        
-        # 2. Re-escalado ligero (Tesseract trabaja mejor a 300 DPI equivalentes)
-        w, h = img.size
-        # El 2x es el "punto dulce" para capturas de 1080p
-        img = img.resize((w * 2, h * 2), Image.Resampling.BICUBIC)
-        
-        # 3. Mejora de contraste y nitidez para bordes limpios
-        img = ImageEnhance.Contrast(img).enhance(2.0)
-        img = ImageEnhance.Sharpness(img).enhance(1.5)
-        
-        return img
-    except Exception as e:
-        print(f"Error calibracion: {e}")
-        return None
+def get_engine():
+    global _engine
+    if _engine is None:
+        # Cargamos el motor basado en el idioma del usuario
+        _engine = OcrEngine.try_create_from_user_profile_languages()
+        if _engine is None:
+            raise Exception("No se pudo crear el motor OCR de Windows.")
+    return _engine
 
-def extract_text_from_image(image_path):
+async def process_ocr_native(image_path):
     if not os.path.exists(image_path): return ""
 
-    img = calibrar_imagen(image_path)
-    if img is None: return "Error en la imagen"
-
     try:
-        # CONFIGURACIÓN TESSERACT: 
-        # --psm 6: Asume un bloque de texto uniforme (consola)
-        # lang='spa+eng': Detecta ambos idiomas simultáneamente
-        config = r'--oem 3 --psm 6'
+        # 1. Preparar la imagen
+        img = Image.open(image_path).convert("RGBA")
+        byte_io = io.BytesIO()
+        img.save(byte_io, format='PNG')
+        img_bytes = byte_io.getvalue()
+
+        # 2. Flujo de Windows
+        stream = InMemoryRandomAccessStream()
+        writer = DataWriter(stream)
+        writer.write_bytes(img_bytes)
+        await writer.store_async()
+        await writer.flush_async()
+        stream.seek(0)
+
+        # 3. Decodificar
+        decoder = await BitmapDecoder.create_async(stream)
+        software_bitmap = await decoder.get_software_bitmap_async()
         
-        texto = pytesseract.image_to_string(img, lang='spa+eng', config=config)
+        engine = get_engine()
+        result = await engine.recognize_async(software_bitmap)
         
-        # Limpieza básica de caracteres basura
-        return texto.strip()
-            
+        # 4. RECONSTRUCCIÓN CON FORMATO (Línea por línea)
+        # En lugar de usar result.text, iteramos por las líneas detectadas
+        lineas_texto = []
+        for line in result.lines:
+            lineas_texto.append(line.text)
+        
+        # Unimos las líneas con saltos de línea reales
+        return "\n".join(lineas_texto)
+        
     except Exception as e:
-        if "is not installed" in str(e):
-            return "ERROR: Tesseract no encontrado en Archivos de Programa."
-        return f"Error OCR: {str(e)}"
+        return f"Error OCR Windows: {str(e)}"
+
+def extract_text_from_image(image_path):
+    try:
+        loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(loop)
+        return loop.run_until_complete(process_ocr_native(image_path))
+    except Exception as e:
+        return f"Error en puente asíncrono: {e}"
 
 if __name__ == "__main__":
-    # Test rápido si se ejecuta directamente
-    print(extract_text_from_image("snip.png"))
+    # Test directo
+    if os.path.exists("snip.png"):
+        print(extract_text_from_image("snip.png"))

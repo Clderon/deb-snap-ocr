@@ -46,9 +46,14 @@
    ```bash
    python main.py
    ```
+    ```bash
+   python -m PyInstaller --onefile --windowed --name "DevSnap_OCR_Pro" --icon="app_icon.ico" --add-data "app_icon.ico;." --collect-all winrt --clean main.py
+   ```
 2. **Trigger OCR:** Press `CTRL + ALT + J`.
 3. **Select Area:** Use your mouse to draw a box over the text you want to copy.
 4. **Result:** The text will be printed in your console and copied to your clipboard automatically.
 
 ## 📄 License
 MIT License. Feel free to use and contribute!
+
+
