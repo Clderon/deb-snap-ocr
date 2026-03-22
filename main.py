@@ -1,17 +1,18 @@
 import os
 import sys
-import subprocess
 import keyboard
 import pyperclip
 import time
 import signal
 from queue import Queue
-from selector import AreaSelector
 from PyQt6.QtWidgets import QApplication
+from selector import AreaSelector
+import engine
 
+# No necesitamos configurar CUDA ni hilos de IA para Tesseract
 trigger_queue = Queue()
+qt_app = None
 
-# Forzar salida con el Ctrl+C
 def salir_limpiamente(signum, frame):
     os._exit(0)
 signal.signal(signal.SIGINT, salir_limpiamente)
@@ -20,54 +21,41 @@ def on_hotkey_pressed():
     trigger_queue.put(True)
 
 def ejecutar_flujo_completo():
-    print("\nSelector activo...")
-    
-    # Creacion de la app para el selector
-    app = QApplication.instance() or QApplication(sys.argv)
-    
+    print("\n[+] Selector activo...")
     selector = AreaSelector()
     selector.show()
-    # Detencion de la app hasta que el selector llama a quit()
-    app.exec() 
+    qt_app.exec() 
     
-    # Eliminacion del selector de memoria para liberar recursos
-    del selector
-
+    selector.close()
     if os.path.exists("snip.png"):
-        print("[...] Imagen capturada. Iniciando OCR...")
+        print("[...] Procesando OCR con Tesseract...")
         try:
-            # Ejecucion del motor de IA con un tiempo de espera para que no se cuelgue para siempre
-            resultado = subprocess.run(
-                [sys.executable, "engine.py", "snip.png"],
-                capture_output=True,
-                text=True,
-                encoding='cp1252',
-                errors='replace',
-                shell=True,
-                # Timeout de 30 segundos para que no se cuelgue para siempre
-                timeout=30 
-            )
+            inicio_ocr = time.perf_counter()
+            texto = engine.extract_text_from_image("snip.png")
+            tiempo_total = time.perf_counter() - inicio_ocr
             
-            texto = resultado.stdout.strip()
             if texto:
-                print(f"\nTexto detectado:\n{texto}\n")
+                print(f"\n--- Texto Detectado ({tiempo_total:.2f}s) ---\n{texto}\n")
                 pyperclip.copy(texto)
             else:
-                print("El motor no devolvió texto.")
-                if resultado.stderr: print(f"DEBUG: {resultado.stderr}")
-        except subprocess.TimeoutExpired:
-            print("Error: El motor de IA tardó demasiado.")
+                print(f"[-] No se detectó texto (Tiempo: {tiempo_total:.2f}s).")
         except Exception as e:
-            print(f"Error crítico: {e}")
+            print(f"Error crítico en OCR: {e}")
     else:
-        print("No se encontró la imagen 'snip.png'.")
+        print("[-] Captura cancelada.")
 
 def main():
+    global qt_app
     os.system('cls' if os.name == 'nt' else 'clear')
-    print("=== DevSnap OCR ===")
+    print("=== DevSnap OCR (Versión Tesseract) ===")
     print("Atajo: CTRL + ALT + J")
     print("Salir: CTRL + C")
     
+    # Inicialización única de la aplicación gráfica
+    qt_app = QApplication(sys.argv)
+    qt_app.setQuitOnLastWindowClosed(False)
+
+    print("[!] Sistema listo y en espera.")
     keyboard.add_hotkey('ctrl+alt+j', on_hotkey_pressed)
     
     while True:

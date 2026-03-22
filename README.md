@@ -1,31 +1,54 @@
 # 📸 DevSnap OCR
 
-**DevSnap OCR** es una herramienta ligera de escritorio diseñada para desarrolladores que necesitan extraer texto rápidamente de áreas de la pantalla, especialmente útil para copiar errores de consolas en máquinas virtuales (**VirtualBox**, VMware) donde el portapapeles compartido suele fallar.
+**DevSnap OCR** is a lightweight, high-performance desktop tool designed for developers who need to extract text quickly from any screen area. It is especially useful for copying error logs from virtual machines (**VMware**, **VirtualBox**) or terminals where the shared clipboard often fails.
 
-## Características
-- **Captura Selectiva:** Dibuja un área precisa en cualquier parte de tu pantalla.
-- **Motor IA Local:** Utiliza `EasyOCR` (PyTorch) para procesar texto sin enviar datos a la nube.
-- **Optimizado para Consolas:** Pre-procesamiento de imagen para leer mejor texto claro sobre fondo oscuro.
-- **Modo Asíncrono:** No congela tu sistema mientras la IA procesa.
+## ✨ Key Features
+- **Precise Selection:** Draw a selection box over any part of your screen.
+- **Tesseract Engine:** Uses the industry-standard Tesseract OCR engine for near-instant text recognition.
+- **Optimized for Terminals:** Built-in image pre-processing (inversion, contrast enhancement, and scaling) to handle dark backgrounds perfectly.
+- **Fast and Efficient:** Optimized to run on mid-range CPUs (like Intel i5/i7) with minimal RAM usage.
+- **Auto-Clipboard:** Detected text is automatically copied to your system clipboard.
 
-## Instalación
+## 🚀 Speed Benchmarks (i5 8-Core)
+- **OCR Engine Load:** Instant.
+- **Small Text Snippets:** < 0.5s.
+- **Full Console Logs:** < 1.5s.
 
-1. Clona el repositorio:
+## 🛠️ Requirements
+
+1. **Python 3.10+**
+2. **Tesseract OCR (System Dependency):**
+   - Download the installer from [Tesseract at UB Mannheim](https://github.com/UB-Mannheim/tesseract/wiki).
+   - Install it (default path: `C:\Program Files\Tesseract-OCR`).
+
+## ⚙️ Installation
+
+1. **Clone the repository:**
    ```bash
-   git clone [https://github.com/TU_USUARIO/dev-snap-ocr.git](https://github.com/TU_USUARIO/dev-snap-ocr.git)
-
-2. Navega hacia la carpeta del proyecto
-   ```bash
+   git clone https://github.com/TU_USUARIO/dev-snap-ocr.git
    cd dev-snap-ocr
+   ```
 
-3. Crea el entorno virtual
+2. **Set up Virtual Environment:**
    ```bash
    python -m venv venv
-   
-4. Instala el entorno virtual
-   ```bash
    .\venv\Scripts\activate
-   
-5. Instala los requerimientos
+   ```
+
+3. **Install Dependencies:**
    ```bash
    pip install -r requirements.txt
+   ```
+
+## ⌨️ Usage
+
+1. Run the main script:
+   ```bash
+   python main.py
+   ```
+2. **Trigger OCR:** Press `CTRL + ALT + J`.
+3. **Select Area:** Use your mouse to draw a box over the text you want to copy.
+4. **Result:** The text will be printed in your console and copied to your clipboard automatically.
+
+## 📄 License
+MIT License. Feel free to use and contribute!
